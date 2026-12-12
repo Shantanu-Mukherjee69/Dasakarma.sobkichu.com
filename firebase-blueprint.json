@@ -1,0 +1,309 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Private customer account record isolated to the owning authenticated user.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Authentication user UID."
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100,
+          "description": "Customer display name."
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "minLength": 3,
+          "maxLength": 160,
+          "description": "Customer email address."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of profile creation."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of last profile update."
+        }
+      },
+      "required": ["uid", "displayName", "email", "createdAt", "updatedAt"]
+    },
+    "CartItem": {
+      "title": "CartItem",
+      "description": "An individual line item in a signed-in customer's persistent shopping cart.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "UID of the customer who owns this cart item."
+        },
+        "productId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Catalog product identifier."
+        },
+        "variant": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "description": "Selected variant option (size, finish, pack weight)."
+        },
+        "quantity": {
+          "type": "integer",
+          "description": "Item quantity between 1 and 20."
+        },
+        "unitPrice": {
+          "type": "number",
+          "description": "Unit price in INR at time of selection."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when added to cart."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when quantity or variant changed."
+        }
+      },
+      "required": ["ownerId", "productId", "variant", "quantity", "unitPrice", "createdAt", "updatedAt"]
+    },
+    "ProductReview": {
+      "title": "ProductReview",
+      "description": "Customer rating and written review for a catalog product without PII.",
+      "type": "object",
+      "properties": {
+        "authorId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "UID of the review author."
+        },
+        "authorName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "description": "Public display name shown beside the review."
+        },
+        "productId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Reviewed catalog product ID."
+        },
+        "rating": {
+          "type": "integer",
+          "description": "Star rating from 1 to 5."
+        },
+        "title": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120,
+          "description": "Short review headline."
+        },
+        "body": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 1500,
+          "description": "Detailed customer review commentary."
+        },
+        "verifiedPurchase": {
+          "type": "boolean",
+          "description": "Indicates whether the reviewer has ordered on the storefront."
+        },
+        "isPublished": {
+          "type": "boolean",
+          "description": "Visibility flag enforced by list queries."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of review publication."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of last review edit."
+        }
+      },
+      "required": [
+        "authorId",
+        "authorName",
+        "productId",
+        "rating",
+        "title",
+        "body",
+        "verifiedPurchase",
+        "isPublished",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Order": {
+      "title": "Order",
+      "description": "Customer checkout order containing shipping PII restricted strictly to the owner.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "UID of the customer who placed the order."
+        },
+        "orderNumber": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 24,
+          "pattern": "^DTS-[0-9]{4}-[A-Z0-9]{4,8}$",
+          "description": "Human-readable Dasakarma order reference number."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["confirmed", "preparing", "shipped", "delivered", "cancelled"],
+          "description": "Order fulfillment status with terminal locks on delivered and cancelled."
+        },
+        "paymentMethod": {
+          "type": "string",
+          "enum": ["upi", "card", "cod"],
+          "description": "Selected payment method."
+        },
+        "paymentLabel": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 40,
+          "description": "Masked payment summary (never raw card credentials)."
+        },
+        "customerName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100,
+          "description": "Recipient full name."
+        },
+        "customerPhone": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 15,
+          "pattern": "^[0-9+\\-\\s]{10,15}$",
+          "description": "Recipient delivery contact phone."
+        },
+        "shippingAddress": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 240,
+          "description": "Street address and landmark."
+        },
+        "city": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80,
+          "description": "Delivery city."
+        },
+        "state": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80,
+          "description": "Delivery state."
+        },
+        "pinCode": {
+          "type": "string",
+          "minLength": 6,
+          "maxLength": 10,
+          "pattern": "^[0-9]{6}$",
+          "description": "6-digit Indian postal PIN code."
+        },
+        "subtotal": {
+          "type": "number",
+          "description": "Merchandise subtotal in INR."
+        },
+        "shippingFee": {
+          "type": "number",
+          "description": "Shipping fee in INR."
+        },
+        "discount": {
+          "type": "number",
+          "description": "Applied festive discount in INR."
+        },
+        "totalAmount": {
+          "type": "number",
+          "description": "Final payable order total in INR."
+        },
+        "itemCount": {
+          "type": "integer",
+          "description": "Total quantity of units ordered."
+        },
+        "itemsSummary": {
+          "type": "array",
+          "description": "Bounded summary lines of ordered items (max 20 entries)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of order confirmation."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of last status change."
+        }
+      },
+      "required": [
+        "ownerId",
+        "orderNumber",
+        "status",
+        "paymentMethod",
+        "paymentLabel",
+        "customerName",
+        "customerPhone",
+        "shippingAddress",
+        "city",
+        "state",
+        "pinCode",
+        "subtotal",
+        "shippingFee",
+        "discount",
+        "totalAmount",
+        "itemCount",
+        "itemsSummary",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private customer profile containing PII, strictly owner-readable and owner-writable."
+    },
+    "/cartItems/{cartItemId}": {
+      "schema": { "$ref": "#/entities/CartItem" },
+      "description": "Customer shopping cart line items scoped by ownerId."
+    },
+    "/reviews/{reviewId}": {
+      "schema": { "$ref": "#/entities/ProductReview" },
+      "description": "Publicly readable customer reviews with owner-gated creation, editing, and deletion."
+    },
+    "/orders/{orderId}": {
+      "schema": { "$ref": "#/entities/Order" },
+      "description": "Customer checkout orders with PII strictly restricted to the owning user."
+    }
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "name": "Dasakarma.to.sobkichu.com",
+  "description": "Traditional Bengali Sabekiyana marketplace offering sacred Dashakarma puja essentials, pure brassware, handloom Jamdani sarees, Bankura folk art, and Bengal pantry goods with cart, reviews, and secure checkout.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
